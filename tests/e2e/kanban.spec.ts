@@ -22,7 +22,10 @@ test.describe('Kanban', () => {
     await page.getByLabel('Matéria').selectOption({ label: materia });
     await page.getByRole('button', { name: 'Salvar' }).click();
     await expect(page.getByRole('heading', { name: quadro })).toBeVisible();
-    await page.getByRole('button', { name: new RegExp(quadro) }).click();
+    await page
+      .getByRole('button')
+      .filter({ has: page.getByRole('heading', { name: quadro }) })
+      .click();
 
     await expect(page.getByRole('heading', { name: 'A Fazer' })).toBeVisible();
     await page.getByRole('button', { name: 'Nova tarefa' }).click();

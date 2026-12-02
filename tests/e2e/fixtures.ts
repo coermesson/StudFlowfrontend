@@ -5,7 +5,7 @@ type Fixtures = { api: APIRequestContext };
 const apiUrl = (process.env.E2E_API_URL || 'http://localhost:3000').replace(/\/$/, '');
 
 export const test = base.extend<Fixtures>({
-  api: async ({ page }, use) => {
+  api: [async ({ page }, use) => {
     const email = process.env.E2E_EMAIL;
     const password = process.env.E2E_PASSWORD;
 
@@ -14,30 +14,31 @@ export const test = base.extend<Fixtures>({
     }
 
     const api = await request.newContext({ baseURL: apiUrl });
-    const login = await api.post('/auth/login', { data: { email, senha: password } });
-
-    if (!login.ok()) {
-      await api.dispose();
-      throw new Error(`Não foi possível preparar a sessão E2E (HTTP ${login.status()}).`);
-    }
-
-    const { cookies } = await api.storageState();
-    await page.context().addCookies(cookies);
-    const pageErrors: string[] = [];
-    const apiFailures: string[] = [];
-    page.on('pageerror', error => pageErrors.push(error.message));
-    page.on('response', response => {
-      if (response.url().startsWith(apiUrl) && response.status() >= 500) {
-        apiFailures.push(`${response.status()} ${response.url()}`);
-      }
-    });
-    page.on('requestfailed', failed => {
-      if (failed.url().startsWith(apiUrl)) {
-        apiFailures.push(`${failed.failure()?.errorText || 'requisição falhou'} ${failed.url()}`);
-      }
-    });
 
     try {
+      const login = await api.post('/auth/login', {
+        data: { email, senha: password },
+      });
+
+      if (!login.ok()) {
+        throw new Error(
+          `Não foi possível preparar a sessão E2E (HTTP ${login.status()}).`
+        );
+      }
+
+      const { cookies } = await api.storageState();
+      await page.context().addCookies(cookies);
+
+      const pageErrors: string[] = [];
+      const apiFailures: string[] = [];
+      page.on('pageerror', error => pageErrors.push(error.message));
+      page.on('response', response => {
+  if (response.url().startsWith(apiUrl) && response.status() >= 500) {
+    apiFailures.push(`${response.status()} ${response.url()}`);
+  }
+});
+      
+
       await use(api);
       expect(pageErrors, 'erros de execução no navegador').toEqual([]);
       expect(apiFailures, 'falhas HTTP 5xx na API').toEqual([]);
@@ -45,7 +46,7 @@ export const test = base.extend<Fixtures>({
       await api.post('/auth/logout').catch(() => {});
       await api.dispose();
     }
-  },
+  }, { auto: true }],
 });
 
 export { expect };

@@ -1,5 +1,7 @@
 import { defineConfig } from '@playwright/test';
 
+process.loadEnvFile('.env');
+
 export default defineConfig({
   testDir: './tests/e2e',
   fullyParallel: true,

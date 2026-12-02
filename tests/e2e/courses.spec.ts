@@ -16,7 +16,9 @@ test.describe('Cursos', () => {
     await page.getByRole('button', { name: 'Adicionar curso' }).click();
     await page.getByLabel('Nome do curso').fill('   ');
     await page.getByRole('button', { name: 'Salvar curso' }).click();
-    await expect(page.getByText('Informe o nome do curso.')).toBeVisible();
+    await expect(
+      page.getByRole('dialog').getByText('Informe o nome do curso.')
+    ).toBeVisible();
     await page.getByLabel('Nome do curso').fill(nome);
     await page.getByRole('button', { name: 'Salvar curso' }).click();
     await expect(page.getByRole('heading', { name: nome })).toBeVisible();

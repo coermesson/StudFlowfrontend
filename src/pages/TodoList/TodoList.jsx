@@ -3,11 +3,11 @@ import { useNavigate, useParams } from 'react-router-dom';
 
 import { getMaterias } from '../../services/materiaService';
 import {
-    atualizarItem,
-    buscarLista,
-    cadastrarItem,
-    excluirItem,
-    getItens,
+  atualizarItem,
+  buscarLista,
+  cadastrarItem,
+  excluirItem,
+  getItens,
 } from '../../services/todoService';
 import { obterEstilosTema, obterTemaMateria } from '../../utils/temaEntidade';
 
@@ -40,7 +40,21 @@ function TodoList() {
       ]);
 
       setLista(listaData);
+      console.log(
+  'Itens recebidos de getItens:',
+  JSON.stringify(itensData, null, 2)
+);
 
+const itensDaLista = itensData.filter(
+  (item) => item.listaId === id
+);
+
+console.log(
+  'Itens filtrados da lista:',
+  JSON.stringify(itensDaLista, null, 2)
+);
+
+setItens(itensDaLista);
       setItens(
         itensData.filter((item) => item.listaId === id)
       );
@@ -108,18 +122,28 @@ function TodoList() {
   }
 
   async function handleConcluir(item) {
-    try {
-      setErro('');
+  try {
+    setErro('');
 
-      await atualizarItem(item.id, {
-        feito: !item.feito,
-      });
+    const novoValor = !item.feito;
 
-      await carregarDados();
-    } catch (error) {
-      setErro(error.message || 'Não foi possível atualizar o item.');
-    }
+    console.log('Valor atual:', item.feito);
+    console.log('Valor enviado:', novoValor);
+
+    const resposta = await atualizarItem(item.id, {
+      feito: novoValor,
+    });
+
+    console.log('Resposta da atualização:', resposta);
+
+    await carregarDados();
+
+    console.log('Itens após recarregar:', await getItens());
+  } catch (error) {
+    console.error('Erro ao atualizar item:', error);
+    setErro(error.message || 'Não foi possível atualizar o item.');
   }
+}
 
   async function handleExcluir(itemId) {
     const confirmar = window.confirm(
